@@ -1,47 +1,39 @@
-// server.js - Complete Secure Backend Entry Point
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
 
 const app = express();
+const PORT = process.env.PORT || 10000;
 
-// Middlewares Setup
-app.use(cors());
-app.use(express.json()); // Built-in body parser for processing incoming JSON
+// Yahan humne Netlify aur local dono URLs ko data bhejne ki permission de di hai
+app.use(cors({
+    origin: '*', 
+    methods: ['GET', 'POST'],
+    allowedHeaders: ['Content-Type']
+}));
 
-// Standard Server Health Route
+app.use(express.json());
+
+// Test route taaki pata chale server working hai
 app.get('/api/status', (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "Backend pipeline is active and running successfully.",
-        timestamp: new Date()
+    console.log("=== GET Request Received on /api/status ===");
+    res.json({ message: "Backend is running smoothly!" });
+});
+
+// Asli POST route jahan Netlify se data aayega
+app.post('/api/status', (req, res) => {
+    console.log("=========================================");
+    console.log("🚀 NEW DATA RECEIVED FROM FRONTEND:");
+    console.log("Time:", new Date().toLocaleString());
+    console.log("Body Content:", req.body);
+    console.log("=========================================");
+    
+    // Bina crash huye success response bhejna
+    res.status(200).json({ 
+        status: "success", 
+        message: "Data successfully processed" 
     });
 });
 
-// Global Error Handling Middleware to catch operational defects
-app.use((err, req, res, next) => {
-    console.error(err.stack);
-    res.status(500).json({
-        success: false,
-        message: "An internal unexpected server error occurred."
-    });
+app.listen(PORT, () => {
+    console.log(`Server is running live on port ${PORT}`);
 });
-
-// Server Initialization Logic
-const PORT = process.env.PORT || 5000;
-
-const startServer = () => {
-    try {
-        app.listen(PORT, () => {
-            console.log(`\n=================================================`);
-            console.log(`🚀 SECURE BACKEND RUNNING ON: http://localhost:${PORT}`);
-            console.log(`ℹ️ Status Check: Try opening http://localhost:${PORT}/api/status`);
-            console.log(`=================================================\n`);
-        });
-    } catch (error) {
-        console.error("❌ Server startup critical failure:", error.message);
-        process.exit(1);
-    }
-};
-
-startServer();
